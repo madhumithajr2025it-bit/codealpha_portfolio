@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Glassmorphism Player</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top left, #1e3799, #000000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Abstract Background shapes for the "Glass" effect */
+        .bg-shape {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(45deg, #ff4757, #5352ed);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 10s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-50px, -50px); }
+            to { transform: translate(100px, 100px); }
+        }
+
+        .player {
+            width: 380px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4);
+            text-align: center;
+            position: relative;
+        }
+
+        .theme-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .cover-art {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            border: 4px solid var(--glass-border);
+            padding: 8px;
+            background: rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        .cover-art img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .rotate {
+            animation: spin 12s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h3 { margin: 15px 0 5px; font-size: 1.5rem; letter-spacing: 1px; }
+        p { margin: 0 0 20px; opacity: 0.6; font-size: 0.9rem; }
+
+        /* Progress Bar Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            height: 6px;
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin: 8px 0 20px;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: 0.3s;
+            opacity: 0.8;
+        }
+
+        .controls button:hover {
+            opacity: 1;
+            transform: scale(1.1);
+            color: var(--primary);
+        }
+
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            background: white !important;
+            color: black !important;
+            border-radius: 50% !important;
+            font-size: 1.6rem !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            opacity: 0.7;
+            font-size: 0.8rem;
+        }
+
+        .playlist {
+            margin-top: 25px;
+            max-height: 100px;
+            overflow-y: auto;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+        }
+
+        .playlist div {
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            text-align: left;
+        }
+
+        .playlist div:hover { background: rgba(255,255,255,0.1); }
+        .playing { background: rgba(255,255,255,0.2) !important; color: var(--primary); font-weight: bold; }
+
+        /* Custom Scrollbar */
+        .playlist::-webkit-scrollbar { width: 4px; }
+        .playlist::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+
+        /* Light Theme Override */
+        .light-mode {
+            background: radial-gradient(circle at top left, #e0e0e0, #ffffff);
+            color: #333;
+        }
+        .light-mode .player { background: rgba(255,255,255,0.7); border-color: #ddd; color: #333; }
+        .light-mode .controls button { color: #333; }
+        .light-mode .play-btn { background: #333 !important; color: white !important; }
+    </style>
+</head>
+<body>
+
+<div class="bg-shape"></div>
+
+<div class="player">
+    <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+    
+    <div class="cover-art">
+        <img id="cover" src="https://picsum.photos/200?1" alt="Cover">
+    </div>
+
+    <h3 id="title">Song Title</h3>
+    <p id="artist">Artist Name</p>
+
+    <input type="range" id="progress" value="0">
+    <div class="time">
+        <span id="currentTime">0:00</span>
+        <span id="totalTime">0:00</span>
+    </div>
+
+    <div class="controls">
+        <button onclick="shuffleSong()" title="Shuffle">🔀</button>
+        <button onclick="prevSong()">⏮</button>
+        <button onclick="playPause()" id="playBtn" class="play-btn">▶</button>
+        <button onclick="nextSong()">⏭</button>
+        <button onclick="repeatSong()" title="Repeat">🔁</button>
+    </div>
+
+    <div class="volume-container">
+        🔈 <input type="range" id="volume" min="0" max="1" step="0.1" value="0.8"> 🔊
+    </div>
+
+    <div class="playlist" id="playlist"></div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+    const songs = [
+        { title: "Midnight City", artist: "M83", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", cover: "https://picsum.photos/300?1" },
+        { title: "Ocean Breeze", artist: "Lofi Girl", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", cover: "https://picsum.photos/300?2" },
+        { title: "Cyberpunk Night", artist: "Synthwave", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", cover: "https://picsum.photos/300?3" }
+    ];
+
+    let currentSong = 0;
+    let isShuffle = false;
+    let isRepeat = false;
+
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("playBtn");
+    const cover = document.getElementById("cover");
+    const playlistDiv = document.getElementById("playlist");
+
+    function loadSong(index) {
+        const song = songs[index];
+        audio.src = song.src;
+        document.getElementById("title").innerText = song.title;
+        document.getElementById("artist").innerText = song.artist;
+        cover.src = song.cover;
+        highlightSong();
+    }
+
+    function playPause() {
+        if (audio.paused) {
+            audio.play();
+            playBtn.innerText = "⏸";
+            cover.classList.add("rotate");
+        } else {
+            audio.pause();
+            playBtn.innerText = "▶";
+            cover.classList.remove("rotate");
+        }
+    }
+
+    function nextSong() {
+        currentSong = isShuffle ? Math.floor(Math.random() * songs.length) : (currentSong + 1) % songs.length;
+        loadSong(currentSong);
+        audio.play();
+        playBtn.innerText = "⏸";
+        cover.classList.add("rotate");
+    }
+
+    function prevSong() {
+        currentSong = (currentSong - 1 + songs.length) % songs.length;
+        loadSong(currentSong);
+        audio.play();
+        playBtn.innerText = "⏸";
+    }
+
+    function shuffleSong() {
+        isShuffle = !isShuffle;
+        alert("Shuffle: " + (isShuffle ? "ON" : "OFF"));
+    }
+
+    function repeatSong() {
+        isRepeat = !isRepeat;
+        alert("Repeat: " + (isRepeat ? "ON" : "OFF"));
+    }
+
+    audio.ontimeupdate = () => {
+        const progress = document.getElementById("progress");
+        progress.value = (audio.currentTime / audio.duration) * 100 || 0;
+        document.getElementById("currentTime").innerText = formatTime(audio.currentTime);
+        document.getElementById("totalTime").innerText = formatTime(audio.duration);
+    };
+
+    document.getElementById("progress").oninput = (e) => {
+        audio.currentTime = (e.target.value / 100) * audio.duration;
+    };
+
+    document.getElementById("volume").oninput = (e) => {
+        audio.volume = e.target.value;
+    };
+
+    function formatTime(time) {
+        if (isNaN(time)) return "0:00";
+        let min = Math.floor(time / 60);
+        let sec = Math.floor(time % 60);
+        return min + ":" + (sec < 10 ? "0" + sec : sec);
+    }
+
+    function createPlaylist() {
+        songs.forEach((song, index) => {
+            let div = document.createElement("div");
+            div.innerText = `${index + 1}. ${song.title}`;
+            div.onclick = () => { currentSong = index; loadSong(index); audio.play(); playBtn.innerText = "⏸"; cover.classList.add("rotate"); };
+            playlistDiv.appendChild(div);
+        });
+    }
+
+    function highlightSong() {
+        const items = document.querySelectorAll(".playlist div");
+        items.forEach((item, idx) => {
+            item.className = (idx === currentSong) ? "playing" : "";
+        });
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle("light-mode");
+    }
+
+    // Initial Load
+    createPlaylist();
+    loadSong(currentSong);
+</script>
+
+</body>
+</html>
